@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Дневник сахара питомца</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Дневник сахара">
+<meta name="claude:search" content="Дневник уровня сахара в крови питомца с диабетом. Можно записывать замеры, еду, уколы инсулина и заметки с датой и временем, смотреть график и копировать таблицу для ветеринара.">
+<style>
+:root{color-scheme:light;--bg:#eef4f3;--card:#fff;--ink:#14302f;--mute:#557170;--acc:#0f6e68;--on:#fff;--line:#c9dcda}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0f1c1c;--card:#182a2a;--ink:#e6f2f0;--mute:#9bb8b5;--acc:#62cfc4;--on:#08201e;--line:#2d4746}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0f1c1c;--card:#182a2a;--ink:#e6f2f0;--mute:#9bb8b5;--acc:#62cfc4;--on:#08201e;--line:#2d4746}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 ui-rounded,system-ui,sans-serif}
+main{max-width:520px;margin:auto;padding:16px}
+h1{font-size:1.5rem;margin:4px 0 14px}
+h2{font-size:1.1rem;margin:22px 0 8px}
+form,.box{background:var(--card);border-radius:16px;padding:14px}
+label{display:block;color:var(--mute);font-size:.85rem;margin-bottom:10px}
+input,select{display:block;width:100%;min-width:0;margin-top:4px;padding:10px;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px}
+button{font:inherit;border:0;border-radius:10px;padding:11px 14px;background:var(--acc);color:var(--on);cursor:pointer}
+form button{width:100%}
+ul{list-style:none;padding:0;margin:0}
+li{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+li div{flex:1;overflow-wrap:anywhere}
+small{color:var(--mute);display:block}
+.del{background:none;color:var(--mute);padding:8px}
+svg{width:100%;display:block}
+#msg{color:var(--mute);min-height:1.4em}
+textarea{width:100%;height:120px}
+:root[data-c="pink"]{--bg:#fbeef3;--card:#fff;--ink:#3d1626;--mute:#7d5566;--acc:#b0326a;--on:#fff;--line:#ecccd9}
+@media (prefers-color-scheme:dark){:root[data-c="pink"]:not([data-theme="light"]){--bg:#1f1118;--card:#2e1a24;--ink:#fbeaf1;--mute:#c9a3b3;--acc:#f48fb8;--on:#2b0a18;--line:#4d2d3c}}
+:root[data-theme="dark"][data-c="pink"]{--bg:#1f1118;--card:#2e1a24;--ink:#fbeaf1;--mute:#c9a3b3;--acc:#f48fb8;--on:#2b0a18;--line:#4d2d3c}
+#bg{position:fixed;inset:0;z-index:-1;background-position:center;background-size:cover;opacity:.25}
+#ava{width:112px;height:112px;border-radius:50%;object-fit:cover;border:4px solid var(--acc);display:block;margin:0 auto 12px}
+#ava[hidden]{display:none}
+.box.set{margin-bottom:14px}
+.set input[type=checkbox]{display:inline;width:auto;margin-right:8px}
+:root[data-c="aqua"][data-h]{--bg:hsl(172 22% 93%);--card:#fbfdfc;--line:hsl(172 18% 82%)}
+:root[data-h][data-h]{--bg:hsl(var(--h) 60% 95%);--card:#fff;--ink:hsl(var(--h) 45% 15%);--mute:hsl(var(--h) 20% 38%);--acc:var(--a);--on:var(--o);--line:hsl(var(--h) 35% 83%)}
+@media (prefers-color-scheme:dark){:root[data-h][data-h]:not([data-theme="light"]){--bg:hsl(var(--h) 25% 9%);--card:hsl(var(--h) 25% 14%);--ink:hsl(var(--h) 40% 93%);--mute:hsl(var(--h) 20% 70%);--line:hsl(var(--h) 22% 27%)}}
+:root[data-h][data-h][data-theme="dark"]{--bg:hsl(var(--h) 25% 9%);--card:hsl(var(--h) 25% 14%);--ink:hsl(var(--h) 40% 93%);--mute:hsl(var(--h) 20% 70%);--line:hsl(var(--h) 22% 27%)}
+</style>
+</head>
+<body>
+<main>
+<div id="bg"></div>
+<h1>🐾 Дневник сахара</h1>
+<img id="ava" alt="Фото питомца" hidden>
+<label>Питомец<select id="who"></select></label>
+<details class="box set"><summary>Профиль питомца</summary>
+<label>Имя<input id="pet" placeholder="Например, Барсик"></label>
+<label>Кто это<select id="kind"><option>Кот</option><option>Собака</option><option>Другое</option></select></label>
+<label>Особенности<textarea id="info" placeholder="Возраст, вес, корм, инсулин и режим от ветеринара, аллергии, контакты клиники"></textarea></label>
+<label>Фото<input id="photo" type="file" accept="image/*"></label>
+<button id="nophoto" type="button">Убрать фото</button>
+<div id="pmsg" role="status"></div>
+<p><button id="add" type="button">Добавить питомца</button> <button id="delpet" type="button" class="del">Удалить профиль</button></p>
+</details>
+<details class="box set"><summary>Оформление</summary>
+<label>Цвет<select id="color"><option value="green">Зелёный</option><option value="pink">Розовый</option><option value="blue">Синий</option><option value="peach">Персиковый</option><option value="aqua">Аквамарин</option><option value="yellow">Жёлтый</option><option value="orange">Оранжевый</option></select></label>
+<label><input id="asbg" type="checkbox">Фото питомца на фоне</label>
+<label>Своя картинка на фон<input id="bgfile" type="file" accept="image/*"></label>
+<button id="nobg" type="button">Убрать картинку</button>
+<div id="bmsg" role="status"></div>
+</details>
+<form id="f">
+<label>Что записать<select id="type"><option>Сахар</option><option>Еда</option><option>Самочувствие</option></select></label>
+<label id="ul">Единицы сахара<select id="unit"><option>ммоль/л</option><option>мг/дл</option></select></label>
+<label><span id="vl">Уровень сахара</span><input id="val" inputmode="decimal" required></label>
+<label>Дата и время<input id="time" type="datetime-local" required></label>
+<label>Заметка<input id="note"></label>
+<button>Сохранить запись</button>
+<div id="msg" role="status"></div>
+</form>
+<form id="shot" style="margin-top:14px">
+<h2 style="margin-top:0">Инсулин</h2>
+<small id="sfor"></small>
+<label>Когда вкололи<input id="stime" type="datetime-local" required></label>
+<label>Инсулин<input id="sname" placeholder="Название препарата"></label>
+<label>Чем вкололи<select id="sform"><option>Шприц</option><option>Шприц-ручка</option><option>Другое</option></select></label>
+<label>Доза, назначенная ветеринаром (ед.)<input id="sdose" inputmode="decimal" required></label>
+<button>Сохранить укол</button>
+<div id="smsg" role="status"></div>
+</form>
+<h2>Дневник уколов</h2>
+<div class="box"><ul id="shots"></ul></div>
+<h2>График сахара</h2>
+<div class="box" id="chart"></div>
+<h2>История</h2>
+<ul id="list"></ul>
+<p><button id="copy">Скопировать для ветеринара</button></p>
+<div id="out"></div>
+<h2>Резервная копия</h2>
+<div class="box">
+<p><button id="bsave" type="button">Сохранить копию</button></p>
+<label>Восстановить из файла<input id="bfile" type="file" accept=".json,.txt,application/json"></label>
+<label>Или вставьте текст копии<textarea id="bk"></textarea></label>
+<button id="bload" type="button">Восстановить</button>
+<div id="kmsg" role="status"></div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let data=[],pets=[],cur='',canSave=true;
+try{data=JSON.parse(localStorage.getItem('log')||'[]');pets=JSON.parse(localStorage.getItem('pets')||'[]');cur=localStorage.getItem('cur')||'';$('unit').value=localStorage.getItem('unit')||'ммоль/л';
+if(!pets.length)pets=[{id:'1',name:localStorage.getItem('pet')||'',kind:'Кот',info:'',photo:localStorage.getItem('photo')||''}]}catch(e){canSave=false}
+if(!pets.length)pets=[{id:'1',name:'',kind:'Кот',info:'',photo:''}];
+data.forEach(e=>e.pid=e.pid||pets[0].id);
+const me=()=>pets.find(p=>p.id===cur)||pets[0];
+cur=me().id;
+const now=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('time').value=d.toISOString().slice(0,16)};
+data.slice().forEach(e=>{if(e.shot){data.push({pid:e.pid,type:'Инсулин',val:e.shot.dose,time:e.shot.time,name:e.shot.name,form:e.shot.form,note:''});delete e.shot}});
+const line=e=>e.type==='Инсулин'?'Инсулин: '+e.val+' ед.'+(e.name?', '+e.name:'')+(e.form?', '+e.form.toLowerCase():''):text(e);
+function openShot(){const last=data.find(x=>x.pid===cur&&x.type==='Инсулин');$('sname').value=last&&last.name||'';$('sform').value=last&&last.form||'Шприц';$('sdose').value=$('smsg').textContent='';const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());$('stime').value=d.toISOString().slice(0,16)}
+$('shot').onsubmit=ev=>{ev.preventDefault();const dose=$('sdose').value.trim();if(!(Number(dose.replace(',','.'))>0)){$('smsg').textContent='Введите число больше нуля.';return}data.push({pid:cur,type:'Инсулин',val:dose,time:$('stime').value,name:$('sname').value,form:$('sform').value,note:''});const ok=save();render();openShot();$('smsg').textContent=ok?'Укол записан.':'Не удалось сохранить укол.'};
+function save(){try{if(!canSave)throw 0;localStorage.setItem('log',JSON.stringify(data));localStorage.setItem('pets',JSON.stringify(pets));localStorage.setItem('cur',cur);localStorage.removeItem('photo');localStorage.setItem('unit',$('unit').value);return true}catch(e){return false}}
+const show=t=>t.replace('T',' ').split(/[- ]/).length>3?t.slice(8,10)+'.'+t.slice(5,7)+'.'+t.slice(0,4)+', '+t.slice(11):t;
+const text=e=>e.type+': '+e.val+(e.type==='Сахар'?' '+e.unit:'');
+function render(){
+data.sort((a,b)=>b.time.localeCompare(a.time));
+const mine=data.filter(e=>e.pid===cur);
+const s=mine.find(e=>e.type==='Сахар');$('sfor').textContent=s?'Последний замер: '+s.val+' '+s.unit+', '+show(s.time):'';
+$('shots').textContent=mine.some(e=>e.type==='Инсулин')?'':'Уколов пока нет.';$('list').textContent=mine.some(e=>e.type!=='Инсулин')?'':'Пока пусто. Добавьте первую запись выше.';
+mine.forEach(e=>{const li=document.createElement('li'),d=document.createElement('div'),s=document.createElement('small'),b=document.createElement('button');
+const ins=e.type==='Инсулин';d.textContent=ins?show(e.time):line(e);s.textContent=ins?(e.name||'Препарат не указан')+' — '+e.val+' ед.'+(e.form?', '+e.form.toLowerCase():''):show(e.time)+(e.note?' · '+e.note:'');if(ins){d.style.fontWeight=600;s.style.fontWeight=400}d.append(s);
+b.className='del';b.textContent='Удалить';b.onclick=()=>{if(b.dataset.sure){data=data.filter(x=>x!==e);save();render()}else{b.dataset.sure=1;b.textContent='Точно?'}};
+li.append(d,b);$(e.type==='Инсулин'?'shots':'list').append(li)});
+const u=$('unit').value,p=mine.filter(e=>e.type==='Сахар').map(e=>({t:+new Date(e.time),v:e.unit===u?e.n:u==='мг/дл'?e.n*18:e.n/18})).reverse().slice(-30);
+if(p.length<2){$('chart').textContent='График появится после двух замеров.';return}
+const max=Math.max(...p.map(x=>x.v))||1,t0=p[0].t,span=p[p.length-1].t-t0||1;
+const xy=p.map(x=>[12+(x.t-t0)/span*296,130-x.v/max*110]);
+$('chart').innerHTML='<svg viewBox="0 0 320 140" role="img" aria-label="Последние замеры сахара"><polyline fill="none" stroke="var(--acc)" stroke-width="3" points="'+xy.join(' ')+'"/>'+xy.map(c=>'<circle r="4" fill="var(--acc)" cx="'+c[0]+'" cy="'+c[1]+'"/>').join('')+'<text x="0" y="12" font-size="11" fill="var(--mute)">макс. '+(+max.toFixed(1))+' '+u+'</text></svg>'}
+function mode(){const s=$('type').value==='Сахар';$('vl').textContent={'Сахар':'Уровень сахара','Инсулин':'Доза, назначенная ветеринаром (ед.)','Еда':'Что и сколько съел','Самочувствие':'Как себя чувствует'}[$('type').value];$('val').inputMode=s||$('type').value==='Инсулин'?'decimal':'text';$('ul').hidden=!s}
+$('type').onchange=()=>{$('val').value='';mode()};
+$('unit').onchange=()=>{save();render()};
+$('f').onsubmit=ev=>{ev.preventDefault();const type=$('type').value,val=$('val').value.trim(),n=Number(val.replace(',','.'));
+if((type==='Сахар'||type==='Инсулин')&&!(n>0)){$('msg').textContent='Введите число больше нуля, например 8,5.';return}
+const rec={pid:cur,type,val,n,unit:$('unit').value,time:$('time').value,note:$('note').value};data.push(rec);
+$('msg').textContent=save()?'Запись сохранена.':'Не удалось сохранить: после закрытия страницы запись пропадёт.';
+$('val').value=$('note').value='';now();render();if(type==='Сахар'){openShot();$('shot').scrollIntoView()}};
+$('copy').onclick=()=>{const m=me(),t='Питомец: '+m.name+' ('+m.kind+')\n'+(m.info?'Особенности: '+m.info+'\n':'')+data.filter(e=>e.pid===cur).map(e=>show(e.time)+'; '+line(e)+(e.note?'; '+e.note:'')).join('\n');
+const fallback=()=>{const a=document.createElement('textarea');a.value=t;$('out').replaceChildren(a);a.select()};
+navigator.clipboard?navigator.clipboard.writeText(t).then(()=>$('out').textContent='Скопировано.',fallback):fallback()};
+const put=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){return false}};
+function look(){const pic=me().photo;const r=document.documentElement,c={blue:[215,'hsl(215 70% 45%)','#fff'],peach:[20,'hsl(18 90% 74%)','#3a1a0a'],aqua:[172,'hsl(172 32% 55%)','#06251f'],yellow:[46,'hsl(45 95% 52%)','#2e2200'],orange:[28,'hsl(26 92% 54%)','#2b1200']}[$('color').value];r.dataset.c=$('color').value;r.toggleAttribute('data-h',!!c);if(c)['--h','--a','--o'].forEach((k,i)=>r.style.setProperty(k,c[i]));$('ava').hidden=!pic;if(pic)$('ava').src=pic;const b=bgimg||($('asbg').checked?pic:'');$('bg').style.backgroundImage=b?'url("'+b+'")':''}
+let bgimg='';try{bgimg=localStorage.getItem('bgimg')||''}catch(e){}
+$('nobg').onclick=()=>{bgimg='';$('bgfile').value=$('bmsg').textContent='';put('bgimg','');look()};
+$('bgfile').onchange=()=>{const file=$('bgfile').files[0];if(!file)return;const r=new FileReader(),bad=()=>$('bmsg').textContent='Не получилось открыть картинку.';r.onload=()=>{const i=new Image();i.onerror=bad;i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);bgimg=c.toDataURL('image/jpeg',.8);$('bmsg').textContent=put('bgimg',bgimg)?'Фон установлен.':'Фон показан, но не сохранился.';look()};i.src=r.result};r.onerror=bad;r.readAsDataURL(file)};
+try{$('color').value=localStorage.getItem('color')||'green';$('asbg').checked=localStorage.getItem('asbg')!=='0'}catch(e){}
+$('color').onchange=()=>{put('color',$('color').value);look()};
+$('asbg').onchange=()=>{put('asbg',$('asbg').checked?'1':'0');look()};
+$('nophoto').onclick=()=>{me().photo='';$('photo').value='';save();look()};
+function fill(){const m=me();$('who').replaceChildren(...pets.map(p=>new Option((p.name||'Без имени')+', '+p.kind.toLowerCase(),p.id)));$('who').value=cur;$('pet').value=m.name;$('kind').value=m.kind;$('info').value=m.info;$('photo').value='';$('pmsg').textContent=$('msg').textContent='';$('out').textContent='';$('delpet').textContent='Удалить профиль';delete $('delpet').dataset.sure;openShot();look();render()}
+const keep=()=>{if(!save())$('pmsg').textContent='Не удалось сохранить.'};
+$('who').onchange=()=>{cur=$('who').value;keep();fill()};
+['pet','kind','info'].forEach(id=>$(id).onchange=()=>{const m=me();m.name=$('pet').value;m.kind=$('kind').value;m.info=$('info').value;keep();$('who').selectedOptions[0].text=(m.name||'Без имени')+', '+m.kind.toLowerCase()});
+$('add').onclick=()=>{cur=String(Date.now());pets.push({id:cur,name:'',kind:'Кот',info:'',photo:''});keep();fill();$('pet').focus()};
+$('delpet').onclick=()=>{const b=$('delpet');if(pets.length<2){$('pmsg').textContent='Это единственный профиль, сначала добавьте другой.';return}if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Удалить вместе с записями?';return}data=data.filter(e=>e.pid!==cur);pets=pets.filter(p=>p.id!==cur);cur=pets[0].id;keep();fill()};
+$('photo').onchange=()=>{const file=$('photo').files[0];if(!file)return;const r=new FileReader(),bad=()=>$('pmsg').textContent='Не получилось открыть фото, попробуйте другое.';
+r.onload=()=>{const i=new Image();i.onerror=bad;i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);me().photo=c.toDataURL('image/jpeg',.8);$('pmsg').textContent=save()?'Фото добавлено.':'Фото показано, но не сохранилось.';look()};i.src=r.result};r.onerror=bad;r.readAsDataURL(file)};
+$('bsave').onclick=async()=>{const t=JSON.stringify({pets,data}),name='dnevnik-sahara-'+new Date().toISOString().slice(0,10)+'.json';$('bk').value=t;const hint='Текст копии в поле ниже: выделите его весь, скопируйте и сохраните в «Заметках».';
+if(window.top!==window){$('kmsg').textContent=hint;return}
+try{const f=new File([t],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});$('kmsg').textContent='Готово. Проверьте, что файл сохранился.'}else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;a.click();$('kmsg').textContent='Проверьте файл в загрузках.'}}catch(e){$('kmsg').textContent=hint}};
+$('bfile').onchange=()=>{const f=$('bfile').files[0];if(f)f.text().then(t=>{$('bk').value=t;$('kmsg').textContent='Файл прочитан, нажмите «Восстановить».'})};
+$('bload').onclick=()=>{const b=$('bload');let o;try{o=JSON.parse($('bk').value);if(!o.pets.length||!Array.isArray(o.data))throw 0}catch(e){$('kmsg').textContent='Это не похоже на копию дневника. Выберите файл или вставьте весь текст.';return}
+if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Заменить текущие записи?';return}
+delete b.dataset.sure;b.textContent='Восстановить';pets=o.pets;data=o.data;cur=pets[0].id;const ok=save();fill();$('kmsg').textContent=ok?'Записи восстановлены.':'Показано, но сохранить в телефоне не удалось.'};
+now();mode();fill();
+</script>
+</body>
+</html>
